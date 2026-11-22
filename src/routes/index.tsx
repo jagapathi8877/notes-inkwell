@@ -66,12 +66,13 @@ function Auth() {
   );
 }
 
-function Notes({ email }: { email: string }) {
+export function Notes({ email }: { email: string }) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     const { data, error } = await supabase.from("notes").select("id,title,body,updated_at").order("updated_at", { ascending: false });
@@ -92,6 +93,17 @@ function Notes({ email }: { email: string }) {
     if (res.error) return void toast.error(res.error.message);
     setSelected(res.data.id);
     toast.success("Saved");
+    load();
+  }
+
+  async function deleteNote() {
+    if (!selected || !window.confirm("Delete this note? This cannot be undone.")) return;
+    setDeleting(true);
+    const { error } = await supabase.from("notes").delete().eq("id", selected);
+    setDeleting(false);
+    if (error) return void toast.error(error.message);
+    open(null);
+    toast.success("Note deleted");
     load();
   }
 
@@ -119,8 +131,13 @@ function Notes({ email }: { email: string }) {
       <section className="paper flex flex-col gap-4 p-6">
         <Input aria-label="Title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} className="font-display border-0 text-2xl shadow-none focus-visible:ring-0" />
         <Textarea aria-label="Note" placeholder="Write your note…" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] flex-1 border-0 shadow-none focus-visible:ring-0" />
-        <div className="flex justify-end">
-          <Button onClick={save} disabled={saving}>{selected ? "Save changes" : "Create note"}</Button>
+        <div className="flex justify-end gap-2">
+          {selected && (
+            <Button variant="destructive" onClick={deleteNote} disabled={deleting || saving}>
+              {deleting ? "Deleting…" : "Delete note"}
+            </Button>
+          )}
+          <Button onClick={save} disabled={saving || deleting}>{selected ? "Save changes" : "Create note"}</Button>
         </div>
       </section>
     </main>
