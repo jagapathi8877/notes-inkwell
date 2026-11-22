@@ -133,7 +133,7 @@ export function Notes({ email }: { email: string }) {
         <Textarea aria-label="Note" placeholder="Write your note…" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] flex-1 border-0 shadow-none focus-visible:ring-0" />
         <div className="flex justify-end gap-2">
           {selected && (
-            <Button variant="destructive" onClick={deleteNote} disabled={deleting || saving}>
+            <Button onClick={deleteNote} disabled={deleting || saving}>
               {deleting ? "Deleting…" : "Delete note"}
             </Button>
           )}
