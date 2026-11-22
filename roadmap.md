@@ -1,0 +1,5 @@
+- [x] Add title-based Generate action and fill the note body.
+- [x] Connect Gemini 3.8 Flash using a securely stored key.
+- [x] Test task generation and existing note actions (8 tests pass).
+- [ ] Verify a successful live Gemini response (Google returned 503 high demand on two spaced attempts).
+- [ ] Verify signed-in generation and saving in the preview (requires an available app session).

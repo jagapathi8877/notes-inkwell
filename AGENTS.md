@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Title-to-task generation uses an authenticated server function and a server-only Google SDK helper with the user's Gemini key, so credentials and AI calls never enter the browser.
+- Attach the current Supabase bearer session in function middleware so authenticated generation verifies the caller on the server.
