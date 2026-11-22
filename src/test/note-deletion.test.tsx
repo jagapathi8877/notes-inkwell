@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Notes } from "@/routes/index";
 
@@ -31,31 +31,29 @@ beforeEach(() => {
   }));
 });
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe("Note deletion", () => {
-  it("deletes the open note after confirmation and clears the editor", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("deletes the open note after on-site confirmation and clears the editor", async () => {
     render(<Notes email="writer@example.com" />);
 
     fireEvent.click(await screen.findByRole("button", { name: /Test note/ }));
     fireEvent.click(screen.getByRole("button", { name: "Delete note" }));
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Yes, delete note" }));
 
     await waitFor(() => expect(notes).toEqual([]));
     await waitFor(() => expect(screen.getByLabelText("Title")).toHaveValue(""));
     expect(screen.queryByRole("button", { name: /Test note/ })).not.toBeInTheDocument();
   });
 
-  it("keeps the note when deletion is cancelled", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("keeps the note when the on-site confirmation is cancelled", async () => {
     render(<Notes email="writer@example.com" />);
 
     fireEvent.click(await screen.findByRole("button", { name: /Test note/ }));
     fireEvent.click(screen.getByRole("button", { name: "Delete note" }));
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep note" }));
 
-    await waitFor(() => expect(window.confirm).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(notes).toHaveLength(1);
     expect(screen.getByLabelText("Title")).toHaveValue("Test note");
   });

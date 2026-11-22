@@ -3,6 +3,17 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -97,7 +108,7 @@ export function Notes({ email }: { email: string }) {
   }
 
   async function deleteNote() {
-    if (!selected || !window.confirm("Delete this note? This cannot be undone.")) return;
+    if (!selected) return;
     setDeleting(true);
     const { error } = await supabase.from("notes").delete().eq("id", selected);
     setDeleting(false);
@@ -133,9 +144,25 @@ export function Notes({ email }: { email: string }) {
         <Textarea aria-label="Note" placeholder="Write your note…" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] flex-1 border-0 shadow-none focus-visible:ring-0" />
         <div className="flex justify-end gap-2">
           {selected && (
-            <Button onClick={deleteNote} disabled={deleting || saving}>
-              {deleting ? "Deleting…" : "Delete note"}
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button disabled={deleting || saving}>
+                  {deleting ? "Deleting…" : "Delete note"}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="relative overflow-hidden rounded-2xl border-primary/20 bg-card/80 shadow-2xl shadow-primary/20 backdrop-blur-xl before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-24 before:bg-gradient-to-b before:from-primary-foreground/40 before:to-transparent">
+                <AlertDialogHeader className="relative">
+                  <AlertDialogTitle className="font-display text-2xl">Delete this note?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    “{title}” will be permanently removed. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="relative">
+                  <AlertDialogCancel>Keep note</AlertDialogCancel>
+                  <AlertDialogAction onClick={deleteNote}>Yes, delete note</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
           <Button onClick={save} disabled={saving || deleting}>{selected ? "Save changes" : "Create note"}</Button>
         </div>
