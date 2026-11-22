@@ -38,7 +38,7 @@ describe("Title-to-task generation", () => {
   });
 
   it("preserves the requested Gemini model and generation settings", () => {
-    expect(taskGenerationModel).toBe("gemini-3.8-flash");
+    expect(taskGenerationModel).toBe("gemini-3.5-flash-lite");
     expect(taskGenerationConfig).toEqual({ max_output_tokens: 65536, thinking_level: "medium" });
   });
 

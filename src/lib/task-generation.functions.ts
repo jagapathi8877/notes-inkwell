@@ -19,9 +19,9 @@ export const generateTasks = createServerFn({ method: "POST" })
         : status === 429
           ? "Gemini's usage limit has been reached. Check your Google AI Studio quota before trying again."
           : status === 404
-            ? "Gemini 3.8 Flash is unavailable for this key. Your note has not been changed."
+            ? "Gemini 3.5 Flash-Lite is unavailable for this key. Your note has not been changed."
             : status === 503
-              ? "Gemini 3.8 Flash is experiencing high demand. Try again later; your note has not been changed."
+              ? "Gemini 3.5 Flash-Lite is experiencing high demand. Try again later; your note has not been changed."
               : "Gemini could not generate the list. Your note has not been changed.";
       return { body: null, error: message };
     }
